@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Profiles</title>
+</head>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: #f0f4f8;
+        color: #243b53;
+        margin: 0;
+        padding: 20px 0;
+    }
+    .container {
+        margin: 40px auto;
+        width: 80%;
+        max-width: 520px;
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 28px 32px;
+        box-shadow: 0 4px 14px rgba(20, 40, 80, 0.12);
+    }
+    h1 {
+        margin-top: 0;
+        font-size: 26px;
+    }
+    .button {
+        width: 160px;
+        height: 45px;
+        border-radius: 6px;
+        font-size: 15px;
+        margin-top: 20px;
+        cursor: pointer;
+        border: none;
+        background: #2962ff;
+        color: #fff;
+        transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .button:hover { background: #1e4fd8; }
+    .button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .button-secondary {
+        background: #fff;
+        color: #2962ff;
+        border: 1px solid #2962ff;
+        margin-left: 10px;
+    }
+    .button-secondary:hover { background: #e8eeff; }
+    img {
+        width: 328px;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+    hr {
+        width: 100%;
+        max-width: 400px;
+        margin-left: 0;
+        border: none;
+        border-top: 1px solid #d9e2ec;
+    }
+    h3 {
+        display: inline-block;
+        margin: 8px 0;
+        font-weight: 500;
+    }
+    .field-label { font-weight: 600; }
+    #container { display: none; }
+    #container-edit { display: none; }
+    #container-edit input {
+        height: 32px;
+        width: 195px;
+        font-size: 15px;
+        border: 1px solid #bcccdc;
+        border-radius: 4px;
+        padding: 0 8px;
+    }
+    #container-edit input:focus {
+        outline: none;
+        border-color: #2962ff;
+        box-shadow: 0 0 0 2px rgba(41, 98, 255, 0.15);
+    }
+    #container-edit input.invalid { border-color: #e12d39; background: #fff5f5; }
+    #container-edit hr { margin: 25px 0; }
+    .photo-picker {
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: #486581;
+    }
+    .photo-picker button {
+        font-size: 13px;
+        padding: 5px 12px;
+        margin-right: 6px;
+        border-radius: 4px;
+        border: 1px solid #bcccdc;
+        background: #fff;
+        cursor: pointer;
+        color: #243b53;
+    }
+    .photo-picker button.active {
+        border-color: #2962ff;
+        color: #2962ff;
+        font-weight: 600;
+    }
+    .meta {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #627d98;
+    }
+    .status {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    .status.checking { background: #e8eeff; color: #2962ff; }
+    .status.connected { background: #e2f7e8; color: #1b7a43; }
+    .status.disconnected { background: #fde8e8; color: #b91c1c; }
+    .record-count {
+        margin: 6px 0 2px;
+        font-size: 13px;
+        color: #627d98;
+    }
+    /* one saved profile = one record card */
+    .record {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        border: 1px solid #d9e2ec;
+        border-radius: 8px;
+        padding: 14px;
+        margin-top: 14px;
+    }
+    .record img {
+        width: 110px;
+        height: 110px;
+        object-fit: cover;
+        margin: 0;
+        flex-shrink: 0;
+    }
+    .record-body { flex: 1; min-width: 0; }
+    .record-body h3 {
+        display: block;
+        margin: 0 0 6px;
+        font-size: 17px;
+        font-weight: 600;
+        word-break: break-word;
+    }
+    .record-body p {
+        margin: 2px 0;
+        font-size: 14px;
+        color: #486581;
+        word-break: break-word;
+    }
+    .record-meta {
+        font-size: 12px;
+        color: #627d98;
+        margin-top: 6px;
+    }
+    .record-del {
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 4px;
+        border: 1px solid #e12d39;
+        background: #fff;
+        color: #e12d39;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s ease;
+    }
+    .record-del:hover { background: #fff5f5; }
+    .record-del:disabled { opacity: 0.5; cursor: not-allowed; }
+    #empty-hint {
+        display: none;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #486581;
+    }
+    #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #fff;
+        background: #243b53;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        max-width: 90vw;
+        z-index: 10;
+    }
+    #toast.success { background: #1b7a43; }
+    #toast.error { background: #b91c1c; }
+    #toast.info { background: #2962ff; }
+    #toast.show { opacity: 1; }
+    @media (max-width: 640px) {
+        .container { width: 92%; margin: 16px auto; padding: 20px; }
+        img { width: 100%; }
+        .record img { width: 80px; height: 80px; }
+        .record { gap: 12px; padding: 12px; }
+        .button { width: 100%; margin-top: 14px; }
+        .button-secondary { margin-left: 0; }
+        #container-edit input { width: 100%; }
+        h3 { word-break: break-word; }
+    }
+</style>
+<body>
+    <div class='container' id='container'>
+        <h1>User profiles</h1>
+        <div class='status checking' id='db-status-view'>MongoDB: connecting&hellip;</div>
+        <div class='record-count' id='record-count'></div>
+        <div id='records'></div>
+        <div id='empty-hint'>No records saved yet &mdash; click &ldquo;Add Profile&rdquo; to create the first one.</div>
+        <button class='button' id='btn-add' onclick="openAddForm()">Add Profile</button>
+    </div>
+    <div class='container' id='container-edit'>
+        <h1>Add profile</h1>
+        <div class='status checking' id='db-status-edit'>MongoDB: connecting&hellip;</div>
+        <img id='profile-img-edit' src='profile-picture' alt="user-profile">
+        <div class='photo-picker'>
+            Photo (stored with the new record):
+            <button data-version='1' class='active' onclick="setPhoto('1')">Photo 1</button>
+            <button data-version='2' onclick="setPhoto('2')">Photo 2</button>
+        </div>
+        <span class='field-label'>Name: </span><label for='input-name'></label><input type="text" id='input-name' value='' />
+        <hr />
+        <span class='field-label'>Email: </span><label for='input-email'></label><input type="email" id='input-email' value='' />
+        <hr />
+        <span class='field-label'>Interests: </span><label for='input-interests'></label><input type="text" id='input-interests' value='' />
+        <hr />
+        <button class='button' id='btn-update' onclick="handleSaveProfileRequest()">Save Profile</button>
+        <button class='button button-secondary' onclick="cancelEdit()">Cancel</button>
+    </div>
+    <div id='toast'></div>
+<script>
+    // Base URL of the API. Empty string = same origin (works when this page is
+    // served by server.js). If you open index.html standalone in a browser,
+    // set it explicitly, e.g. window.API_BASE = 'http://localhost:3000';
+    const API_BASE = window.API_BASE || '';
+
+    // The UI is strictly MongoDB-state-driven, and every save creates a NEW
+    // record (the collection can hold any number of profiles):
+    //  - nothing is displayed as "saved data" until /health reports connected
+    //  - adding/deleting is blocked until the connection is established
+    //  - once connected, all records are fetched from MongoDB automatically
+    const PLACEHOLDER = '—';
+    let currentPhoto = '1';
+    let dbConnected = false;
+    let pollTimer = null;
+    let toastTimer = null;
+
+    function showToast(message, type) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = type ? type + ' show' : 'show';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.className = ''; }, 3500);
+    }
+
+    function setDbStatus(state) {
+        // state: 'checking' | 'connected' | 'disconnected'
+        const labels = {
+            checking: 'MongoDB: connecting…',
+            connected: 'MongoDB: connected',
+            disconnected: 'MongoDB: not connected — retrying every 2s…'
+        };
+        ['db-status-view', 'db-status-edit'].forEach(function (id) {
+            const el = document.getElementById(id);
+            el.textContent = labels[state];
+            el.className = 'status ' + state;
+        });
+    }
+
+    function setPhoto(version) {
+        currentPhoto = version;
+        document.getElementById('profile-img-edit').src = API_BASE + '/profile-picture?version=' + version;
+        document.querySelectorAll('.photo-picker button').forEach(function (btn) {
+            btn.classList.toggle('active', btn.dataset.version === version);
+        });
+    }
+
+    function setSaving(saving) {
+        const btn = document.getElementById('btn-update');
+        btn.disabled = saving;
+        btn.textContent = saving ? 'Saving...' : 'Save Profile';
+    }
+
+    function clearFieldErrors() {
+        ['input-name', 'input-email', 'input-interests'].forEach(function (id) {
+            document.getElementById(id).classList.remove('invalid');
+        });
+    }
+
+    function isDbConnected() {
+        return fetch(API_BASE + '/health')
+            .then(function (r) { return r.json(); })
+            .then(function (j) { return !!(j && j.db === 'connected'); })
+            .catch(function () { return false; });
+    }
+
+    function formatDate(isoString) {
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return '';
+        return 'Saved: ' + d.toLocaleString();
+    }
+
+    // Build the record list from the server response. All user-supplied values
+    // go through textContent (never innerHTML), so no HTML can be injected.
+    function renderRecords(records) {
+        const listEl = document.getElementById('records');
+        listEl.innerHTML = '';
+        document.getElementById('record-count').textContent =
+            records.length === 1 ? '1 record' : records.length + ' records';
+        document.getElementById('empty-hint').style.display = records.length ? 'none' : 'block';
+
+        records.forEach(function (rec) {
+            const card = document.createElement('div');
+            card.className = 'record';
+
+            const img = document.createElement('img');
+            img.src = API_BASE + '/profile-picture?version=' + (rec.profilePicture === '2' ? '2' : '1');
+            img.alt = 'profile photo';
+
+            const body = document.createElement('div');
+            body.className = 'record-body';
+
+            const nameEl = document.createElement('h3');
+            nameEl.textContent = rec.name ? rec.name : PLACEHOLDER;
+            body.appendChild(nameEl);
+
+            const emailEl = document.createElement('p');
+            emailEl.textContent = 'Email: ' + (rec.email ? rec.email : PLACEHOLDER);
+            body.appendChild(emailEl);
+
+            const intEl = document.createElement('p');
+            intEl.textContent = 'Interests: ' + (rec.interests ? rec.interests : PLACEHOLDER);
+            body.appendChild(intEl);
+
+            const dateLabel = formatDate(rec.createdAt);
+            if (dateLabel) {
+                const meta = document.createElement('div');
+                meta.className = 'record-meta';
+                meta.textContent = dateLabel;
+                body.appendChild(meta);
+            }
+
+            const del = document.createElement('button');
+            del.className = 'record-del';
+            del.textContent = 'Delete';
+            del.dataset.id = String(rec._id || '');
+            del.onclick = function () { deleteRecord(del.dataset.id, del); };
+
+            card.appendChild(img);
+            card.appendChild(body);
+            card.appendChild(del);
+            listEl.appendChild(card);
+        });
+    }
+
+    // Load ALL records from MongoDB. Only called after the connection is up.
+    function loadRecords() {
+        return fetch(API_BASE + '/get-profile').then(function (response) {
+            if (!response.ok) throw new Error('Server returned ' + response.status);
+            return response.json();
+        }).then(function (data) {
+            renderRecords(data.records || []);
+        });
+    }
+
+    function onDbConnected() {
+        dbConnected = true;
+        setDbStatus('connected');
+        loadRecords().catch(function (err) {
+            console.error('Could not load records:', err);
+            showToast('Could not load records: ' + err.message, 'error');
+        });
+    }
+
+    function init() {
+        document.getElementById('container').style.display = 'block'; // card starts hidden via CSS
+        setDbStatus('checking');
+        isDbConnected().then(function (connected) {
+            if (connected) { onDbConnected(); return; }
+            // DB not up yet: keep the page in a clearly "not connected" state.
+            // No records are shown and saving stays blocked until /health
+            // reports the connection; the list then loads automatically.
+            setDbStatus('disconnected');
+            showToast('MongoDB not connected yet — the records load automatically once the connection is up.', 'info');
+            pollTimer = setInterval(function () {
+                isDbConnected().then(function (up) {
+                    if (up && pollTimer) {
+                        clearInterval(pollTimer);
+                        pollTimer = null;
+                        onDbConnected();
+                    }
+                });
+            }, 2000);
+        });
+    }
+
+    init(); // script sits at the end of <body>, so the DOM is already parsed
+
+    async function handleSaveProfileRequest() {
+        if (!dbConnected) {
+            showToast('Not connected to MongoDB yet — saving is blocked until the connection is up.', 'error');
+            return;
+        }
+        const contEdit = document.getElementById('container-edit');
+        const cont = document.getElementById('container');
+
+        const payload = {
+            name: document.getElementById('input-name').value,
+            email: document.getElementById('input-email').value,
+            interests: document.getElementById('input-interests').value,
+            profilePicture: currentPhoto
+        };
+
+        // Client-side validation before hitting the API
+        clearFieldErrors();
+        let invalid = [];
+        if (!payload.name.trim()) { invalid.push('input-name'); }
+        if (payload.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email.trim())) { invalid.push('input-email'); }
+        if (invalid.length) {
+            invalid.forEach(function (id) { document.getElementById(id).classList.add('invalid'); });
+            showToast('Please enter a name and a valid email address.', 'error');
+            return;
+        }
+
+        setSaving(true);
+        try {
+            const response = await fetch(API_BASE + '/update-profile', {
+                method: "POST",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            const jsonResponse = await response.json().catch(function () { return {}; });
+
+            if (!response.ok) {
+                const details = jsonResponse.details ? ' (' + jsonResponse.details.join('; ') + ')' : '';
+                throw new Error('Server returned ' + response.status + details);
+            }
+
+            cont.style.display = 'block';
+            contEdit.style.display = 'none';
+            await loadRecords(); // re-render straight from the database
+            showToast('Profile saved to MongoDB!', 'success');
+        } catch (err) {
+            // Stay in edit mode so nothing the user typed is lost
+            console.error('Save failed:', err);
+            showToast('Save failed: ' + err.message, 'error');
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    function openAddForm() {
+        if (!dbConnected) {
+            showToast('Not connected to MongoDB yet — please wait until the status shows "connected".', 'error');
+            return;
+        }
+        const contEdit = document.getElementById('container-edit');
+        const cont = document.getElementById('container');
+
+        document.getElementById('input-name').value = '';
+        document.getElementById('input-email').value = '';
+        document.getElementById('input-interests').value = '';
+        setPhoto('1');
+        clearFieldErrors();
+
+        cont.style.display = 'none';
+        contEdit.style.display = 'block';
+        document.getElementById('input-name').focus();
+    }
+
+    async function deleteRecord(id, btn) {
+        if (!dbConnected) {
+            showToast('Not connected to MongoDB yet — deleting is blocked until the connection is up.', 'error');
+            return;
+        }
+        if (!id) return;
+        if (!window.confirm('Delete this record? This cannot be undone.')) return;
+
+        btn.disabled = true;
+        try {
+            const response = await fetch(API_BASE + '/delete-profile?id=' + encodeURIComponent(id), {
+                method: 'DELETE'
+            });
+            if (!response.ok) {
+                const jsonResponse = await response.json().catch(function () { return {}; });
+                const details = jsonResponse.details ? ' (' + jsonResponse.details.join('; ') + ')' : '';
+                throw new Error('Server returned ' + response.status + details);
+            }
+            await loadRecords();
+            showToast('Record deleted.', 'success');
+        } catch (err) {
+            console.error('Delete failed:', err);
+            showToast('Delete failed: ' + err.message, 'error');
+            btn.disabled = false;
+        }
+    }
+
+    function cancelEdit() {
+        const contEdit = document.getElementById('container-edit');
+        const cont = document.getElementById('container');
+        contEdit.style.display = 'none';
+        cont.style.display = 'block';
+    }
+
+    // Esc key leaves the add form without saving
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cancelEdit();
+    });
+</script>
+</body>
+</html>
