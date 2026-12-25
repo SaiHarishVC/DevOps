@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --accent: #2563eb; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
+main { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; }
+.calc, .history { width: 100%; max-width: 22rem; }
+#display { width: 100%; font-size: 2rem; text-align: right; padding: .75rem; border-radius: .5rem; }
+#error { min-height: 1.2em; margin: .4rem 0; color: #dc2626; }
+#pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+button { font: inherit; padding: .5rem; border: 1px solid #8886; border-radius: .5rem; cursor: pointer; }
+#pad button { font-size: 1.4rem; min-height: 3.5rem; }
+.op { color: var(--accent); font-weight: 700; }
+.equals { background: var(--accent); color: #fff; }
+.history header { display: flex; justify-content: space-between; align-items: center; }
+.history ul { list-style: none; padding: 0; }
+.history li button { width: 100%; text-align: right; margin-bottom: .4rem; overflow-wrap: anywhere; }

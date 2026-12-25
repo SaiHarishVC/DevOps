@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake</title>
+<style>
+  body { background:#12141c; color:#f0f0f0; font-family:sans-serif; text-align:center; }
+  canvas { background:#1e222e; max-width:100%; }
+</style>
+</head>
+<body>
+<h1>Snake</h1>
+<p id="info">Loading…</p>
+<canvas id="board" width="576" height="432"></canvas>
+<p>Arrows or WASD to move. Space starts or pauses. R restarts after game over.</p>
+<script>
+const canvas = document.getElementById("board"), ctx = canvas.getContext("2d");
+const info = document.getElementById("info");
+const keys = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
+               w:"up", s:"down", a:"left", d:"right" };
+let turns = [], running = false, over = false;
+
+function draw(s) {
+  over = s.over;
+  if (over) { running = false; turns = []; }
+  const size = canvas.width / s.columns;
+  const box = ([x, y], colour) => { ctx.fillStyle = colour; ctx.fillRect(x*size+1, y*size+1, size-2, size-2); };
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (s.food) box(s.food, "#eb5555");
+  s.snake.forEach((cell, i) => box(cell, i ? "#46aa5a" : "#78e678"));
+  const status = s.won ? "You win! Press R" : over ? "Game over. Press R"
+               : running ? "Playing" : "Press Space";
+  info.textContent = `Score: ${s.score} | Best: ${s.best} | ${status}`;
+}
+
+async function call(url, method = "POST") {
+  try {
+    draw(await (await fetch(url, { method })).json());
+  } catch {
+    running = false;
+    info.textContent = "Cannot reach the server.";
+  }
+}
+
+document.addEventListener("keydown", async (e) => {
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (keys[key] || key === " ") e.preventDefault();
+  if (keys[key] && running && turns.length < 2) turns.push(keys[key]);
+  else if (key === " " && !over) { running = !running; call("/state", "GET"); }
+  else if (key === "r" && over) { await call("/restart"); }
+});
+
+async function loop() {
+  if (running) await call("/step?dir=" + (turns.shift() || ""));
+  setTimeout(loop, 125);
+}
+call("/state", "GET").then(loop);
+</script>
+</body>
+</html>
