@@ -20,6 +20,3 @@ spec:
     # minikube ssh -- "curl -i http://<podip>:5000"
     # minikube ssh -- "curl -i http://<svcip>:80"
     # minikube service flask-service
-
-    #curl http://<minikube-ip>:30001
-    #curl http://192.168.49.2:30001
