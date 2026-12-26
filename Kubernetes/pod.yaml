@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14.2
+    ports:
+    - containerPort: 80
+
+
+#kubectl apply -f pod.yaml
+#kubectl get pod nginx -o wide
+#kubectl run curl-test --rm -it --image=curlimages/curl --restart=Never -- http://<ip>
+#kubectl describe pod nginx
+#kubectl logs nginx

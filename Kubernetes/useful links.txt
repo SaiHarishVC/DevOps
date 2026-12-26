@@ -1,0 +1,3 @@
+https://kubernetes.io/docs/concepts/workloads/pods/
+
+https://v1-35.docs.kubernetes.io/pt-br/docs/reference/kubectl/cheatsheet/
