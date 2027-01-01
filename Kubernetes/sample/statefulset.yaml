@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: "headless-service"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:latest
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: "password"
+        ports:
+        - containerPort: 3306
+          name: mysql
+
+
+
+# kubectl apply -f headless-svc.yaml
+# kubectl apply -f statefulset.yaml
+# kubectl describe statefulset mysql
+
+
+# DNS: mysql-0.mysql.default.svc.cluster.local -> Podip.svc name.namespace.svc.cluster.local
+# kubectl run -it --rm --restart=Never busybox --image=busybox:1.28 -- nslookup mysql-0.headless-service.default.svc.cluster.local
+# kubectl get pods -o wide

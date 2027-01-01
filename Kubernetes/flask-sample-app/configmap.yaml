@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sample-demo
+data:
+  db-port: "3306"
+
+
+  # kubectl apply -f configmap.yaml
+  # kubectl get cm
+  # kubectl describe cm sample-demo
+  # 

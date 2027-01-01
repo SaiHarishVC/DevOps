@@ -17,5 +17,50 @@ spec:
       containers:
       - name: flask-sample-app
         image: sai/flask:v1
+        volumeMounts:
+        - name: config-volume
+          mountPath: /opt
+
         ports:
         - containerPort: 5000
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: sample-pass
+              key: db-password
+        
+      volumes:
+        - name: config-volume
+          configMap:
+            name: sample-demo
+
+
+
+  # ConfigMap Environment Variable
+
+  #        env:
+  #      - name: DB_PORT
+  #        valueFrom:
+  #          configMapKeyRef:
+  #            name: sample-demo
+  #            key: db-port 
+
+  # kubectl apply -f deployment.yaml  
+  # kubectl get pods -w
+  # kubectl exec -it <pod-name> -- /bin/bash
+  # env | grep DB
+
+  # Volume Mount 
+
+  # Attach ConfigMap as a Volume to the Pod and mount it to a specific path inside the container. 
+  # The files in the ConfigMap will be available at that path.
+
+  # kubectl exec -it <pod-name> -- /bin/bash 
+  # env | grep DB
+  # ls /opt
+  # cat /opt/db-port | more
+  # kubectl describe cm sample-demo
+  
+  
+  

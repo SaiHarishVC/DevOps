@@ -1,0 +1,29 @@
+# Node affinity required 
+# Node affinity is a set of rules used by the Kubernetes scheduler to determine where a pod can be placed based on the labels assigned to nodes. It allows you to specify preferred or required conditions for scheduling pods onto specific nodes.
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      affinity:
+       nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+         nodeSelectorTerms:
+         - matchExpressions:
+           - key: foo
+             operator: In
+             values:
+             - bar1

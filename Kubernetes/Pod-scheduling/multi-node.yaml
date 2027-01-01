@@ -1,0 +1,14 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+- role: worker
+
+
+# kind create cluster --name=sai --config multi-node.yaml
+# kind get clusters
+# kind delete cluster --name=sai
+# kubectl get nodes
+# kubectl config use-context kind-sai

@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base-kustomization
+
+namePrefix: dev-
+
+images:
+  - name: nginx
+    newName: nginx
+    newTag: latest
+
+replicas:
+- name: nginx-deployment
+  count: 5

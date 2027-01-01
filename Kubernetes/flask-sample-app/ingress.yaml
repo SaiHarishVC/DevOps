@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-sample
+spec:
+  rules:
+  - host: "sai.bar.com"
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/bar"
+        backend:
+          service:
+            name: flask-service
+            port:
+              number: 80
+
+
+
+# Install Ingress Controller
+# kubectl get pods -n ingress-nginx -o wide
+# kubectl get pods --all-namespaces  -n ingress-nginx -o wide
+# kubectl logs ingress-nginx-controller-d7cd8c989-p28qq -n ingress-nginx
+# notepad C:\Windows\System32\drivers\etc\hosts
+# Start-Process notepad -Verb RunAs -ArgumentList "C:\Windows\System32\drivers\etc\hosts"
+# ipconfig /flushdns
+# ping sai.bar.com

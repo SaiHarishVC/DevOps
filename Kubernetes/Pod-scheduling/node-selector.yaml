@@ -1,0 +1,48 @@
+# Node selector is a field in the pod specification that allows you to specify which nodes a pod can be scheduled on based on labels assigned to the nodes. 
+# It is used to control the placement of pods in a Kubernetes cluster.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      nodeSelector:
+        #foo: bar
+        kubernetes.io/hostname: sai04-worker3 
+        arm: arm64
+      containers:
+      - name: nginx
+        image: nginx:1.14.2
+        ports:
+        - containerPort: 80
+
+
+# kubectl apply -f node.yaml
+# kubectl get pods -o wide
+# kubectl describe pod <pod-name>
+
+# If in case label is not applied to the node, then apply the label to the node 
+# kubectl edit node sai04-worker3
+# If need arm to be applied to the node, then apply the label to the node
+# kubectl label node sai04-worker3 arm=arm64
+
+# ===============================================================================================
+
+# Specify the node name or using nodeSelector to schedule the pod on a specific node.
+# spec:
+#  nodeName: sai04-worker3
+
+#spec:
+#  nodeSelector:
+#    kubernetes.io/hostname: sai04-worker3

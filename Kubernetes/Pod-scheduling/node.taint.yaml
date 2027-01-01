@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: sai04-worker3
+
+  tolerations:
+    - key: "app"
+      operator: "Equal"
+      value: "nginx"
+      effect: "NoSchedule"
+
+  containers:
+    - name: nginx
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+
+
+# kubectl taint nodes sai04-worker3 app=nginx:NoSchedule
+# kubectl apply -f node.taint.yaml
+# kubectl describe node sai04-worker3
+# kubectl get pods -o wide  
+# kubectl taint nodes sai04-worker3 app=nginx:NoSchedule- = Removal of taint
