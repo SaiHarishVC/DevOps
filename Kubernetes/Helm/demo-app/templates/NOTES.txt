@@ -1,0 +1,16 @@
+Your application has been deployed!
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+Check the deployment:
+  kubectl get deployment -n {{ .Release.Namespace }}
+
+Check the service:
+  kubectl get service -n {{ .Release.Namespace }}
+
+Port-forward to access NGINX:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }}-demo 8080:{{ .Values.service.port }}
+
+Open:
+  http://localhost:8080

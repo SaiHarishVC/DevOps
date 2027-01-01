@@ -1,0 +1,27 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-filter-url-rewrite
+spec:
+  parentRefs:
+    - name: eg
+  hostnames:
+    - path.rewrite.sample04
+  rules:
+    - matches:
+      - path:
+          value: "/get"
+      filters:
+      - type: URLRewrite
+        urlRewrite:
+          path:
+            type: ReplacePrefixMatch
+            replacePrefixMatch: /replace
+      backendRefs:
+      - name: backend
+        port: 3000
+
+# kubectl apply -f rewrite-http.yaml
+#  kubectl port-forward svc/envoy-default-eg-e41e7b31 9090:80 -n envoy-gateway-system --address 0.0.0.0
+# curl.exe -v -H "Host: path.rewrite.sample04" http://localhost:9090/get
+# curl.exe -L -vvv --header "Host: path.rewrite.sample04" http://localhost:9090/get/original/path/extra

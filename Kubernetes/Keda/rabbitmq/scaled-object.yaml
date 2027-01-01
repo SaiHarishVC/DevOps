@@ -1,0 +1,46 @@
+
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-trigger-auth
+  namespace: default
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: rabbitmq-credentials
+      key: host
+    - parameter: username
+      name: rabbitmq-credentials
+      key: username
+    - parameter: password
+      name: rabbitmq-credentials
+      key: password
+
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: order-consumer-scaled-object
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: order-consumer
+
+  pollingInterval: 5
+  cooldownPeriod: 30
+
+  minReplicaCount: 0
+  maxReplicaCount: 10
+
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: orders
+        mode: QueueLength
+        value: "5"
+      authenticationRef:
+        name: rabbitmq-trigger-auth
+
+
+# kubectl apply -f scaled-object.yaml

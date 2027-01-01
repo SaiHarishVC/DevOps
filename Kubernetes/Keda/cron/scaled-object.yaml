@@ -1,0 +1,24 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: cron-scaled-object
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: cron-demo-app
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  triggers:
+    - type: cron
+      metadata:
+        timezone: Asia/Kolkata
+        start: "0 1 * * *"
+        end: "0 18 * * *"
+        desiredReplicas: "5"
+
+# kubectl apply -f scaled-object.yaml
+# helm repo add kedacore https://kedacore.github.io/charts
+# helm repo update
+# helm install keda kedacore/keda --namespace demo --create-namespace
+# kubectl get pods -n demo
+# kubectl get scaledobject 

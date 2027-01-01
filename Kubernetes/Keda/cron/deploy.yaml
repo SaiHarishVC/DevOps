@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cron-demo-app
+  namespace: default
+  labels:
+    app: cron-demo-app
+spec:
+  replicas: 0 # KEDA manages the replica count through the ScaledObject.
+  selector:
+    matchLabels:
+      app: cron-demo-app
+  template:
+    metadata:
+      labels:
+        app: cron-demo-app
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+
+
+# kubectl apply -f deploy.yaml

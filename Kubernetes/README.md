@@ -1,4 +1,4 @@
-# ☸️ Kubernetes — Complete Guide
+# ☸️ Kubernetes 
 
 **Kubernetes (K8s)** is an open-source container orchestration platform that automates deploying, scaling, networking, and managing containerized applications across clusters of machines. While Docker builds and runs individual containers, Kubernetes coordinates hundreds or thousands of them with self-healing, rolling updates, and declarative state management.
 
