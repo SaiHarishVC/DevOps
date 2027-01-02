@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  demo-app:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2027-01-02T05:10:39.3707369+05:30"
+    description: A Helm chart for Kubernetes
+    digest: dc53f6989d0c48eef5399c852ec1f158f0141efb5aac81448233c5f548e44c73
+    name: demo-app
+    type: application
+    urls:
+    - https://saiharishvc.github.io/DevOps/helm-charts/demo-app-0.2.0.tgz
+    version: 0.2.0
+generated: "2027-01-02T05:10:39.3696353+05:30"
